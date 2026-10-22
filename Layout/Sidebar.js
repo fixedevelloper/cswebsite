@@ -99,10 +99,10 @@ const Sidebar = ({ toggle, setToggle }) => {
                     <div className="logo">
                       <Link href="/">
                         <Image
-                            src="/assets/images/resources/logo.png"
+                            src="/assets/images/resources/logo-black.png"
                             alt="Creativ Solutions"
-                            width={180}
-                            height={60}
+                            width={200}
+                            height={45}
                             priority
                         />
                       </Link>

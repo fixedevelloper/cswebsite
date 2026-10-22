@@ -27,8 +27,8 @@ const HeaderMenu = ({ singlePage }) => {
                     <Image
                         src="/assets/images/resources/logo.png"
                         alt="Creativ Solutions - Agence digitale"
-                        width={115}
-                        height={60}
+                        width={200}
+                        height={45}
                         priority
                     />
                   </Link>
@@ -229,6 +229,14 @@ const Menu = ({ singlePage }) => {
                     Conception graphique & UI/UX Design
                   </Link>
                 </li>
+                <li>
+                  <Link
+                      href="/services/marketing-digital-seo"
+                      title="Marketing digital et SEO"
+                  >
+                    Marketing digital & SEO
+                  </Link>
+                </li>
               </ul>
             </li>
 
@@ -279,8 +287,8 @@ const MobileMenu = ({ mobileMenuToggle, setMobileMenuToggle }) => {
               <Image
                   src="/assets/images/resources/logo-black.png"
                   alt="Creativ Solutions - Agence digitale"
-                  width={115}
-                  height={60}
+                  width={200}
+                  height={45}
                   priority
               />
 
@@ -385,7 +393,7 @@ const MobileMenu = ({ mobileMenuToggle, setMobileMenuToggle }) => {
 
                   <li>
                     <Link
-                        href="/services"
+                        href="/services/marketing-digital-seo"
                         title="Marketing digital et stratégie en ligne"
                     >
                       Marketing digital

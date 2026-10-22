@@ -1,3 +1,38 @@
+/* Charte Creativ Solutions en mode sombre : le vert de base (#0F7A2E) manque de contraste
+   sur fond noir, on passe au vert clair du logo ; l'orange reste l'accent. */
+:root {
+    --futxo-base: #45B218;
+    --futxo-base-rgb: 69, 178, 24;
+    --futxo-black: #040405;
+    --futxo-black-rgb: 4, 4, 5;
+}
+
+/* le logo coloré (texte vert foncé) reste lisible sur un bloc clair */
+.main-menu-two__logo,
+.main-menu-two__logo a {
+    background-color: var(--futxo-white);
+}
+
+.preloader {
+    background-color: #040405;
+}
+
+.preloader__image::after {
+    background-color: rgba(var(--futxo-white-rgb), 0.12);
+}
+
+.scroll-to-top i,
+.thm-btn,
+.main-menu__btn {
+    color: #040405;
+}
+
+.thm-btn:hover,
+.main-menu__btn:hover {
+    background-color: var(--futxo-accent);
+    color: #040405;
+}
+
 body,
 body.boxed-wrapper .page-wrapper {
     background-color: #040405;
@@ -8,11 +43,6 @@ body.boxed-wrapper .page-wrapper {
     color: #beb5b5;
 }
 
-.main-menu__btn:hover {
-    background-color: var(--futxo-white);
-    color: var(--futxo-base);
-}
-
 .main-menu__nav-sidebar-icon .navSidebar-button:hover {
     color: var(--futxo-white);
 }
@@ -21,12 +51,8 @@ body.boxed-wrapper .page-wrapper {
     background-color: #040405;
 }
 
-.thm-btn:hover {
-    color: var(--futxo-base);
-}
-
 .thm-btn span {
-    background-color: var(--futxo-white);
+    background-color: var(--futxo-accent);
 }
 
 .feature-one__title a,

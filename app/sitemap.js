@@ -51,12 +51,14 @@ export default async function sitemap() {
         { path: "/services/creation-site-ecommerce", changeFrequency: "monthly", priority: 0.8 },
         { path: "/services/developpement-applications-web-mobile", changeFrequency: "monthly", priority: 0.8 },
         { path: "/services/conception-graphique-ui-ux-design", changeFrequency: "monthly", priority: 0.8 },
+        { path: "/services/marketing-digital-seo", changeFrequency: "monthly", priority: 0.8 },
         { path: "/nos-solutions", changeFrequency: "monthly", priority: 0.7 },
         { path: "/nos-realisations", changeFrequency: "monthly", priority: 0.7 },
         { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
         { path: "/demandez-devis", changeFrequency: "yearly", priority: 0.7 },
         { path: "/about", changeFrequency: "monthly", priority: 0.6 },
         { path: "/contact", changeFrequency: "yearly", priority: 0.6 },
+        { path: "/mentions-legales", changeFrequency: "yearly", priority: 0.2 },
     ].map(({ path, ...rest }) => ({ url: `${SITE_URL}${path}`, lastModified: now, ...rest }));
 
     return [...pages, ...postUrls];

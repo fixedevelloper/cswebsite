@@ -45,8 +45,8 @@ const Footer1 = () => {
                       <Image
                           src="/assets/images/resources/logo-black.png"
                           alt="Creativ Solutions - Agence digitale"
-                          width={115}
-                          height={60}
+                          width={200}
+                          height={45}
                           priority
                       />
                     </Link>
@@ -117,7 +117,7 @@ const Footer1 = () => {
                     <h3 className="footer-widget__title">Portfolio</h3>
                   </div>
                   <ul className="footer-widget__portfolio-list list-unstyled clearfix">
-                    {projectData.map((project) => (
+                    {projectData.slice(0, 6).map((project) => (
                         <li key={project.id}>
                           <div className="footer-widget__portfolio-img">
                             <img
@@ -161,6 +161,8 @@ const Footer1 = () => {
             <div className="site-footer__bottom-inner">
               <p className="site-footer__bottom-text">
                 © {currentYear} Tous droits réservés par <Link href="/">Creativ Solutions</Link>
+                {" · "}
+                <Link href="/mentions-legales">Mentions légales</Link>
                 {" · "}
                 <button
                     type="button"

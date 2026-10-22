@@ -200,3 +200,12 @@
   height: 80px;
   object-fit: cover;
 }
+
+/* Logo CS Creativ Solutions : conserver le ratio quelle que soit la taille du conteneur */
+.main-menu-two__logo img,
+.mobile-nav__content .logo-box img,
+.footer-widget__logo img,
+.xs-sidebar-group .content-inner .logo img {
+  height: auto;
+  max-width: 100%;
+}

@@ -3,12 +3,15 @@ import FutxoLayout from "@/Layout/FutxoLayout";
 import Link from "next/link";
 import {projectData} from "../../utility/projetData";
 import React from "react";
+import { generateSEO } from "@/utility/seo";
 
-export const metadata = {
-  title: "Nos réalisations",
+export const metadata = generateSEO({
+  title: "Nos réalisations : sites web, e-commerce, applications et SaaS",
   description:
-      "Découvrez les sites web, boutiques en ligne et applications web et mobiles réalisés par Creativ Solutions pour ses clients au Cameroun et en Afrique.",
-};
+      "Découvrez les sites web, boutiques en ligne, plateformes de réservation, passerelles de paiement et applications SaaS réalisés par Creativ Solutions au Cameroun et en Afrique.",
+  url: "/nos-realisations",
+  keywords: ["réalisations agence web Cameroun", "portfolio", "application SaaS", "plateforme de réservation", "site e-commerce"],
+});
 
 
 const page = () => {
@@ -56,6 +59,10 @@ const page = () => {
                                                         <Link href={item.detailLink}>
                                                             {item.title}
                                                         </Link>
+                                                    ) : item.url ? (
+                                                        <a href={item.url} target="_blank" rel="noopener noreferrer">
+                                                            {item.title}
+                                                        </a>
                                                     ) : item.title}
                                                 </h4>
                                                 <p
@@ -66,6 +73,18 @@ const page = () => {
                                                 </p>
                                             </div>
 
+                                            {item.url && !item.detailLink && (
+                                                <div className="portfolio-two__arrow">
+                                                    <a
+                                                        href={item.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        aria-label={`Visiter le site ${item.title} (nouvel onglet)`}
+                                                    >
+                                                        <span className="icon-next" />
+                                                    </a>
+                                                </div>
+                                            )}
                                             {item.detailLink && (
                                                 <div className="portfolio-two__arrow">
                                                     <Link

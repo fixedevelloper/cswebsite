@@ -1,14 +1,27 @@
 "use client";
 import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
+
+// slug de service (?service=...) -> option du select
+const SERVICE_TYPES = {
+    "creation-site-web": "Site web",
+    "creation-site-ecommerce": "E-commerce",
+    "developpement-applications-web-mobile": "Application mobile",
+    "conception-graphique-ui-ux-design": "Design graphique / UI-UX",
+    "marketing-digital-seo": "Marketing digital / SEO",
+};
 
 const DevisForm = () => {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState(null);
+    const [isError, setIsError] = useState(false);
+    const defaultType = SERVICE_TYPES[useSearchParams().get("service")] ?? "";
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         setMessage(null);
+        setIsError(false);
 
         const formData = new FormData(e.target);
 
@@ -49,11 +62,12 @@ const DevisForm = () => {
                 throw new Error("L’envoi a échoué. Veuillez réessayer ou nous contacter par téléphone.");
             }
 
-            setMessage("✅ Votre demande de devis a été envoyée avec succès.");
+            setMessage("Votre demande de devis a été envoyée. Nous vous répondons sous 24 h.");
             e.target.reset();
         } catch (error) {
             // Erreur réseau (API injoignable) : message compréhensible plutôt que "Failed to fetch"
-            setMessage(`❌ ${error instanceof TypeError ? "Impossible de joindre le serveur. Vérifiez votre connexion." : error.message}`);
+            setIsError(true);
+            setMessage(`${error instanceof TypeError ? "Impossible de joindre le serveur. Vérifiez votre connexion." : error.message}`);
         } finally {
             setLoading(false);
         }
@@ -78,6 +92,8 @@ const DevisForm = () => {
                                 type="text"
                                 name="name"
                                 placeholder="Votre nom"
+                                aria-label="Votre nom"
+                                autoComplete="name"
                                 maxLength={255}
                                 required
                             />
@@ -90,17 +106,21 @@ const DevisForm = () => {
                                 type="email"
                                 name="email"
                                 placeholder="Adresse e-mail"
+                                aria-label="Adresse e-mail"
+                                autoComplete="email"
                                 required
                             />
                         </div>
                     </div>
 
                     <div className="col-xl-12">
-                        <div className="contact-page__input-box">
+                        <div className="comment-form__input-box">
                             <input
                                 type="text"
                                 name="phone"
                                 placeholder="Téléphone"
+                                aria-label="Téléphone"
+                                autoComplete="tel"
                                 maxLength={20}
                                 required
                             />
@@ -109,19 +129,21 @@ const DevisForm = () => {
                 </div>
                 <div className="col-xl-12">
                     <div className="comment-form__input-box">
-                <select name="project_type" required>
+                <select name="project_type" aria-label="Type de projet" defaultValue={defaultType} required>
                     <option value="">Type de projet</option>
                     <option>Site web</option>
-                    <option>Application mobile</option>
-                    <option>Logiciel métier</option>
                     <option>E-commerce</option>
+                    <option>Application mobile</option>
+                    <option>Logiciel métier / SaaS</option>
+                    <option>Design graphique / UI-UX</option>
+                    <option>Marketing digital / SEO</option>
                     <option>Autre</option>
                 </select>
                     </div>
                 </div>
                 <div className="col-xl-12">
                     <div className="comment-form__input-box">
-                <select name="budget">
+                <select name="budget" aria-label="Budget estimatif">
                     <option value="">Budget estimatif</option>
                     <option>&lt; 500k FCFA</option>
                     <option>500k – 1M FCFA</option>
@@ -133,7 +155,8 @@ const DevisForm = () => {
                     <div className="comment-form__input-box">
                 <textarea
                     name="description"
-                    placeholder="Décrivez votre projet"
+                    placeholder="Décrivez votre projet : objectifs, fonctionnalités, délais souhaités"
+                    aria-label="Description du projet"
                     maxLength={5000}
                     required
                 />
@@ -145,7 +168,7 @@ const DevisForm = () => {
             </form>
 
             {message && (
-                <p className="mt-3 text-center">
+                <p className={`mt-3 text-center ${isError ? "text-danger" : "text-success"}`} role="status" aria-live="polite">
                     {message}
                 </p>
             )}

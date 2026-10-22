@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import parse from "html-react-parser";
 import sanitize from "@/utility/sanitizeHtml";
 import { SITE_URL } from "@/utility/site";
+import { breadcrumbLd, graphLd, organizationLd } from "@/utility/jsonLd";
 
 // 🔹 SEO dynamique par post
 // Même URL et même cache pour les métadonnées et la page : une seule requête à l'API
@@ -103,8 +104,32 @@ const BlogDetailPage = async ({ params }) => {
   }
 
   const { post, latest_posts, categories } = data;
+  const postUrl = `${SITE_URL}/blog/${post.slug}`;
+  const shareUrl = encodeURIComponent(postUrl);
+  const shareTitle = encodeURIComponent(post.title);
+  const ld = graphLd(
+      organizationLd,
+      {
+        "@type": "BlogPosting",
+        "@id": `${postUrl}#post`,
+        headline: post.title,
+        description: post.excerpt || post.meta_description,
+        image: post.image_url,
+        url: postUrl,
+        mainEntityOfPage: postUrl,
+        datePublished: post.created_at ? new Date(post.created_at.replace(" ", "T")).toISOString() : undefined,
+        author: { "@type": "Person", name: post.author?.name || "Creativ Solutions" },
+        publisher: { "@id": organizationLd["@id"] },
+      },
+      breadcrumbLd([
+        { name: "Accueil", path: "/" },
+        { name: "Blog", path: "/blog" },
+        { name: post.title, path: `/blog/${post.slug}` },
+      ])
+  );
   return (
       <FutxoLayout>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
         <Breadcrumb title={post?.title} />
 
         <section className="blog-details">
@@ -150,28 +175,22 @@ const BlogDetailPage = async ({ params }) => {
                   <div className="blog-details__bottom">
                     <p className="blog-details__tags">
                       {post?.tags?.map(tag => (
-                          <Link
-                              key={tag.id}
-                              href={`/blog?tag=${tag.slug}`}
-                              className="blog-tag"
-                          >
-                            {tag.name}
-                          </Link>
+                          <span key={tag.id} className="blog-tag">{tag.name}</span>
                       ))}
                     </p>
 
                     <div className="blog-details__social-list">
-                      <a href="#" title="Partager sur Facebook">
+                      <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" title="Partager sur Facebook">
                         <i className="fab fa-facebook-f" />
                       </a>
-                      <a href="#" title="Partager sur Twitter">
+                      <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" title="Partager sur X (Twitter)">
                         <i className="fab fa-twitter" />
                       </a>
-                      <a href="#" title="Partager sur Instagram">
-                        <i className="fab fa-instagram" />
+                      <a href={`https://wa.me/?text=${shareTitle}%20${shareUrl}`} target="_blank" rel="noopener noreferrer" title="Partager sur WhatsApp">
+                        <i className="fab fa-whatsapp" />
                       </a>
-                      <a href="#" title="Partager sur Pinterest">
-                        <i className="fab fa-pinterest-p" />
+                      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener noreferrer" title="Partager sur LinkedIn">
+                        <i className="fab fa-linkedin-in" />
                       </a>
                     </div>
                   </div>
