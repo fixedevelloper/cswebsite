@@ -49,7 +49,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${manrope.variable} ${syne.variable}`}>
     <head>
-      <meta name="robots" content="index, follow" />
       <link
           rel="preload"
           as="image"

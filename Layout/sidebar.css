@@ -1,0 +1,48 @@
+.csb { position: fixed; inset: 0; z-index: 999999; visibility: hidden; pointer-events: none; transition: visibility 0s linear .35s; }
+.csb.is-open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+
+.csb__overlay { position: absolute; inset: 0; background: rgba(8, 30, 16, .65); opacity: 0; transition: opacity .35s ease; }
+.csb.is-open .csb__overlay { opacity: 1; }
+
+.csb__panel { position: absolute; top: 0; bottom: 0; left: 0; width: min(420px, 100%); display: flex; flex-direction: column; background: var(--futxo-black); color: #fff; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; transform: translateX(-100%); transition: transform .35s cubic-bezier(.2, .8, .2, 1); box-shadow: 8px 0 40px rgba(0, 0, 0, .25); }
+.csb.is-open .csb__panel { transform: none; }
+
+.csb__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.csb__logo { display: inline-block; line-height: 0; }
+.csb__logo img { width: 190px; height: auto; }
+.csb__close { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, .5); border-radius: 50%; background: transparent; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.csb__close:hover, .csb__close:focus-visible { background: var(--futxo-accent); border-color: var(--futxo-accent); color: #1c1b1f; outline: none; }
+
+.csb__body { padding: 28px 24px 32px; display: flex; flex-direction: column; gap: 28px; }
+.csb__title { font-family: var(--futxo-font-two); font-size: 20px; font-weight: 700; line-height: 1.3; margin: 0 0 10px; color: #fff; text-transform: none; }
+.csb__about p { margin: 0; color: rgba(255, 255, 255, .85); line-height: 1.7; font-size: 15px; }
+
+.csb__contact { display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 14px 0 0; list-style: none; }
+.csb__contact a { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.csb__contact a:hover { color: var(--futxo-accent); }
+.csb__contact i { width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .12); color: var(--futxo-accent); font-size: 14px; }
+
+.csb__quote { padding: 24px; background: rgba(255, 255, 255, .08); border-radius: 16px; border-top: 4px solid var(--futxo-accent); }
+.csb__hint { margin: 0 0 16px; color: rgba(255, 255, 255, .8); font-size: 14px; line-height: 1.6; }
+.csb__services { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.csb__service { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 2px solid rgba(255, 255, 255, .16); border-radius: 12px; color: #fff; font-weight: 600; font-size: 15px; transition: border-color .2s, background .2s; }
+.csb__service i { width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .12); color: var(--futxo-accent); font-size: 14px; }
+.csb__service span { flex: 1; }
+.csb__service em { font-style: normal; color: var(--futxo-accent); transition: transform .2s; }
+.csb__service:hover, .csb__service:focus-visible { border-color: var(--futxo-accent); background: rgba(255, 138, 0, .12); color: #fff; outline: none; }
+.csb__service:hover em { transform: translateX(4px); }
+
+.csb__more { align-self: flex-start; color: #fff; font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.csb__more:hover { color: var(--futxo-accent); }
+
+body.csb-lock { overflow: hidden; }
+
+@media (max-width: 480px) {
+  .csb__head { padding: 16px 18px; }
+  .csb__body { padding: 22px 18px 28px; }
+  .csb__quote { padding: 20px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csb, .csb__overlay, .csb__panel, .csb__service em { transition: none; }
+}

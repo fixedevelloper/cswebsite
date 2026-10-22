@@ -1,215 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { legalData } from "@/utility/legalData";
+import { DEVIS_SERVICES, serviceParam } from "@/utility/devisData";
+import "./sidebar.css";
 
 const Sidebar = ({ toggle, setToggle }) => {
-  const [form, setForm] = useState({
-    phone: "",
-    name: "",
-    email: "",
-    message: "",
-    website: "", // honeypot
-  });
+  const closeRef = useRef(null);
 
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState("");
+  const close = () => setToggle(false);
 
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // Honeypot anti-bot
-    if (form.website) return;
-
-    setLoading(true);
-    setResult("");
-
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/devis`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // Sans cet en-tête, Laravel répond aux erreurs de validation par une redirection au lieu d'un JSON
-          "Accept": "application/json",
-        },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          project_type: "Demande rapide (panneau latéral)",
-          description: form.message,
-          website: "", // important pour backend
-        }),
-      });
-
-      if (res.ok) {
-        setResult("✅ Demande envoyée avec succès !");
-        setForm({ phone: "", name: "", email: "", message: "", website: "" });
-      } else if (res.status === 429) {
-        setResult("❌ Trop de tentatives. Réessayez plus tard.");
-      } else if (res.status === 422) {
-        setResult("❌ Vérifiez les champs saisis (email valide, téléphone de 20 caractères maximum).");
-      } else {
-        setResult("❌ Une erreur est survenue. Veuillez réessayer.");
-      }
-    } catch (error) {
-      setResult("❌ Impossible de joindre le serveur. Vérifiez votre connexion.");
-    }
-
-    setLoading(false);
-  };
+  // Échap pour fermer, page figée derrière le panneau, focus sur le bouton de fermeture
+  useEffect(() => {
+    if (!toggle) return;
+    const onKey = (e) => e.key === "Escape" && setToggle(false);
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("csb-lock");
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("csb-lock");
+    };
+  }, [toggle, setToggle]);
 
   return (
-      <>
-        <div
-            className={`xs-sidebar-group info-group info-sidebar ${
-                toggle ? "isActive" : ""
-            }`}
+      <div
+          className={`csb ${toggle ? "is-open" : ""}`}
+          aria-hidden={!toggle}
+          inert={!toggle}
+      >
+        <div className="csb__overlay" onClick={close} />
+
+        <aside
+            className="csb__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="csb-title"
         >
-          <div
-              className="xs-overlay xs-bg-black"
-              onClick={() => setToggle(false)}
-          />
-
-          <div className="xs-sidebar-widget">
-            <div className="sidebar-widget-container">
-              <div className="widget-heading">
-                <a
-                    href="#"
-                    className="close-side-widget"
-                    onClick={() => setToggle(false)}
-                >
-                  ✕
-                </a>
-              </div>
-
-              <div className="sidebar-textwidget">
-                <div className="sidebar-info-contents">
-                  <div className="content-inner">
-
-                    {/* LOGO */}
-                    <div className="logo">
-                      <Link href="/">
-                        <Image
-                            src="/assets/images/resources/logo-black.png"
-                            alt="Creativ Solutions"
-                            width={200}
-                            height={45}
-                            priority
-                        />
-                      </Link>
-                    </div>
-
-                    {/* À PROPOS */}
-                    <div className="content-box">
-                      <h4>À propos de nous</h4>
-                      <p>
-                        Creativ Solutions est une agence digitale spécialisée dans
-                        la création de sites web, d’applications et le marketing
-                        digital pour accompagner les entreprises.
-                      </p>
-                    </div>
-
-                    {/* FORMULAIRE */}
-                    <div className="form-inner">
-                      <h4>Demander un devis gratuit</h4>
-
-                      <form
-                          className="contact-form-validated"
-                          noValidate
-                          onSubmit={handleSubmit}
-                      >
-                        {/* Honeypot */}
-                        <input
-                            type="text"
-                            name="website"
-                            value={form.website}
-                            onChange={handleChange}
-                            style={{ display: "none" }}
-                        />
-
-                        <div className="form-group">
-                          <input
-                              type="text"
-                              name="name"
-                              placeholder="Votre nom"
-                              value={form.name}
-                              onChange={handleChange}
-                              required
-                          />
-                        </div>
-
-                        <div className="form-group">
-                          <input
-                              type="email"
-                              name="email"
-                              placeholder="Adresse email"
-                              value={form.email}
-                              onChange={handleChange}
-                              required
-                          />
-                        </div>
-                        <div className="form-group">
-                          <input
-                              type="text"
-                              name="phone"
-                              maxLength={20}
-                              placeholder="Votre téléphone"
-                              value={form.phone}
-                              onChange={handleChange}
-                              required
-                          />
-                        </div>
-                        <div className="form-group">
-                        <textarea
-                            name="message"
-                            placeholder="Votre message..."
-                            value={form.message}
-                            onChange={handleChange}
-                            maxLength={5000}
-                            required
-                        />
-                        </div>
-
-                        <div className="form-group message-btn">
-                          <button
-                              type="submit"
-                              className="thm-btn form-inner__btn"
-                              disabled={loading}
-                          >
-                            {loading ? "Envoi..." : "Envoyer la demande"}
-                            <span />
-                            <span />
-                            <span />
-                            <span />
-                            <span />
-                          </button>
-                        </div>
-                      </form>
-
-                      {/* RESULT */}
-                      <div className="result">
-                        {result && <p>{result}</p>}
-                      </div>
-
-                    </div>
-
-                  </div>
-                </div>
-              </div>
-
-            </div>
+          <div className="csb__head">
+            <Link href="/" className="csb__logo" onClick={close}>
+              <Image
+                  src="/assets/images/resources/logo-black.png"
+                  alt="Creativ Solutions"
+                  width={190}
+                  height={43}
+                  priority
+              />
+            </Link>
+            <button
+                ref={closeRef}
+                type="button"
+                className="csb__close"
+                onClick={close}
+                aria-label="Fermer le panneau"
+            >
+              ✕
+            </button>
           </div>
-        </div>
-      </>
+
+          <div className="csb__body">
+            <section className="csb__about">
+              <h2 className="csb__title" id="csb-title">À propos de nous</h2>
+              <p>
+                Creativ Solutions est une agence digitale spécialisée dans
+                la création de sites web, d’applications et le marketing
+                digital pour accompagner les entreprises.
+              </p>
+              <ul className="csb__contact">
+                <li>
+                  <a href={`tel:${legalData.phone.replace(/\s/g, "")}`}>
+                    <i className="fas fa-phone-alt" aria-hidden="true" />
+                    {legalData.phone}
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${legalData.email}`}>
+                    <i className="fas fa-envelope" aria-hidden="true" />
+                    {legalData.email}
+                  </a>
+                </li>
+              </ul>
+            </section>
+
+            <section className="csb__quote" aria-labelledby="csb-quote">
+              <h2 className="csb__title" id="csb-quote">Demander un devis gratuit</h2>
+              <p className="csb__hint">Choisissez votre service : quelques questions rapides, réponse sous 24 h.</p>
+              <ul className="csb__services">
+                {DEVIS_SERVICES.map((s) => (
+                    <li key={s.type}>
+                      <Link href={`/demandez-devis?service=${serviceParam(s)}`} className="csb__service" onClick={close}>
+                        <i className={`fas ${s.icon}`} aria-hidden="true" />
+                        <span>{s.type}</span>
+                        <em aria-hidden="true">→</em>
+                      </Link>
+                    </li>
+                ))}
+              </ul>
+            </section>
+
+            <Link href="/demandez-devis" className="csb__more" onClick={close}>
+              Vous ne savez pas lequel choisir ? Voir le formulaire complet →
+            </Link>
+          </div>
+        </aside>
+      </div>
   );
 };
 

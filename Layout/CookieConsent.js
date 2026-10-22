@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Script from 'next/script';
+import { usePathname } from 'next/navigation';
 
 const STORAGE_KEY = 'cookie-consent';
 export const OPEN_CONSENT_EVENT = 'open-cookie-consent';
@@ -24,6 +25,7 @@ function saveConsent(value) {
 // Google Analytics n'est chargé qu'après acceptation explicite (RGPD / CNIL)
 export default function CookieConsent() {
     const gaId = process.env.NEXT_PUBLIC_GA_ID;
+    const pathname = usePathname();
     const [consent, setConsent] = useState(null);
     const [open, setOpen] = useState(false);
 
@@ -48,7 +50,8 @@ export default function CookieConsent() {
         setConsent(value);
     }
 
-    if (!gaId) return null;
+    // Pas de bandeau ni de mesure d'audience dans le back-office
+    if (!gaId || pathname.startsWith('/admin')) return null;
 
     return (
         <>

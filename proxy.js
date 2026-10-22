@@ -8,12 +8,22 @@ const CASE_REDIRECTS = {
 };
 
 export function proxy(request) {
-    const destination = CASE_REDIRECTS[request.nextUrl.pathname];
+    const { pathname } = request.nextUrl;
+
+    // Back-office : sans cookie de session, retour à la connexion (la validité du jeton est vérifiée côté serveur)
+    if (pathname.startsWith("/admin")) {
+        if (pathname !== "/admin/login" && !request.cookies.has("admin_token")) {
+            return NextResponse.redirect(new URL("/admin/login", request.url));
+        }
+        return NextResponse.next();
+    }
+
+    const destination = CASE_REDIRECTS[pathname];
     if (destination) {
         return NextResponse.redirect(new URL(destination, request.url), 308);
     }
 }
 
 export const config = {
-    matcher: "/services/:path*",
+    matcher: ["/services/:path*", "/admin/:path*", "/admin"],
 };

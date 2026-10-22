@@ -7,84 +7,59 @@ const CommentForm = ({ postId }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const form = e.target;
         setLoading(true);
         setStatus(null);
 
         const formData = {
             post_id: postId,
-            name: e.target.name.value,
-            email: e.target.email.value,
-            message: e.target.message.value,
+            name: form.name.value,
+            email: form.email.value,
+            message: form.message.value,
         };
 
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/comments`, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
                 body: JSON.stringify(formData),
             });
 
             if (!res.ok) {
-                const data = await res.json();
-                throw new Error(data.message || "Erreur lors de l'envoi du commentaire.");
+                const data = await res.json().catch(() => ({}));
+                throw new Error(res.status === 429 ? "Trop de tentatives. Réessayez plus tard." : data.message || "Erreur lors de l'envoi du commentaire.");
             }
 
             setStatus({ type: "success", message: "Merci ! Votre commentaire a bien été reçu : il sera publié après validation." });
-            e.target.reset();
+            form.reset();
         } catch (err) {
-            setStatus({ type: "error", message: err.message });
+            setStatus({ type: "error", message: err instanceof TypeError ? "Impossible de joindre le serveur. Vérifiez votre connexion." : err.message });
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="comment-form">
-            <h3 className="comment-form__title">Laisser un commentaire</h3>
+        <form onSubmit={handleSubmit} className="svc-comment-form">
+            <h3 className="svc-h3">Laisser un commentaire</h3>
+            <p className="svc-muted">Votre adresse e-mail ne sera pas publiée. Les commentaires sont publiés après validation.</p>
 
             {status && (
-                <p className={status.type === "success" ? "text-green-500" : "text-red-500"}>
+                <p className={`svc-form-msg svc-form-msg--${status.type}`} role={status.type === "error" ? "alert" : "status"}>
                     {status.message}
                 </p>
             )}
 
-            <form onSubmit={handleSubmit} className="comment-one__form contact-form-validated" noValidate>
-                <input type="hidden" name="post_id" value={postId} />
-
-                <div className="row">
-                    <div className="col-xl-12">
-                        <div className="comment-form__input-box">
-                            <input type="text" placeholder="Votre nom" name="name" required />
-                        </div>
-                    </div>
-                    <div className="col-xl-12">
-                        <div className="comment-form__input-box">
-                            <input type="email" placeholder="Adresse e-mail" name="email" required />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="row">
-                    <div className="col-xl-12">
-                        <div className="comment-form__input-box text-message-box">
-                            <textarea name="message" placeholder="Votre commentaire" required />
-                        </div>
-                        <div className="comment-form__btn-box">
-                            <button type="submit" disabled={loading} className="thm-btn comment-form__btn">
-                                {loading ? "Envoi..." : "Poster le commentaire"}
-                                <span />
-                                <span />
-                                <span />
-                                <span />
-                                <span />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
+            <label htmlFor="c-name">Nom</label>
+            <input id="c-name" type="text" name="name" autoComplete="name" required maxLength={255} />
+            <label htmlFor="c-email">Adresse e-mail</label>
+            <input id="c-email" type="email" name="email" autoComplete="email" required maxLength={255} />
+            <label htmlFor="c-message">Commentaire</label>
+            <textarea id="c-message" name="message" rows={5} required maxLength={2000} />
+            <button type="submit" disabled={loading} className="svc-btn svc-btn--primary">
+                {loading ? "Envoi…" : "Publier le commentaire"}
+            </button>
+        </form>
     );
 };
 

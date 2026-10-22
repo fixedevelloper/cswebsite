@@ -25,7 +25,7 @@ const ld = graphLd(
 );
 
 const steps = [
-    { title: "Vous décrivez votre projet", text: "Type de projet, objectifs, budget estimatif : quelques minutes suffisent." },
+    { title: "Vous répondez à quelques questions", text: "Service, besoins, budget et délai : des choix rapides, trois minutes suffisent." },
     { title: "Nous vous répondons sous 24 h", text: "Un premier échange pour comprendre votre besoin et poser les bonnes questions." },
     { title: "Vous recevez une proposition", text: "Périmètre, calendrier et tarif détaillés, sans engagement de votre part." },
 ];
@@ -80,7 +80,7 @@ export default function Page() {
 
                             <div className="col-lg-7">
                                 <div className="svc-card" style={{ padding: 32 }}>
-                                    <h2 className="svc-h3" style={{ fontSize: 24 }}>Décrivez votre projet</h2>
+                                    <h2 className="svc-h3" style={{ fontSize: 24 }}>Votre demande en 3 étapes</h2>
                                     <Suspense fallback={null}>
                                         <DevisForm />
                                     </Suspense>

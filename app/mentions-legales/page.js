@@ -17,9 +17,113 @@ const ld = graphLd(breadcrumbLd([
     { name: "Mentions légales", path: "/mentions-legales" },
 ]));
 
-const Row = ({ label, value }) => (value ? <li><strong>{label} :</strong> {value}</li> : null);
+const Row = ({ label, value }) => (value ? (<><dt>{label}</dt><dd>{value}</dd></>) : null);
 
 export default function Page() {
+    const host = d.host.name?.trim();
+
+    // Les sections sont numérotées dynamiquement (l'hébergement n'apparaît que s'il est renseigné)
+    const sections = [
+        {
+            id: "editeur",
+            title: "Éditeur du site",
+            body: (
+                <>
+                    <p>Le site <strong>cscreativ.com</strong> est édité par {d.legalName || d.brand}.</p>
+                    <dl className="svc-legal__dl">
+                        <Row label="Nom commercial" value={d.brand} />
+                        <Row label="Dénomination sociale" value={d.legalName} />
+                        <Row label="Forme juridique" value={d.legalForm} />
+                        <Row label="Capital social" value={d.capital} />
+                        <Row label="Immatriculation (RCCM)" value={d.registration} />
+                        <Row label="Identifiant fiscal (NIU)" value={d.taxId} />
+                        <Row label="Siège / adresse" value={d.address} />
+                        <Row label="E-mail" value={<a href={`mailto:${d.email}`}>{d.email}</a>} />
+                        <Row label="Téléphone" value={<a href={`tel:${d.phone.replace(/\s/g, "")}`}>{d.phone}</a>} />
+                        <Row label="Directeur de la publication" value={d.publicationDirector} />
+                    </dl>
+                </>
+            ),
+        },
+        host && {
+            id: "hebergement",
+            title: "Hébergement",
+            body: (
+                <p>
+                    Le site est hébergé par <strong>{host}</strong>
+                    {d.host.address && <>, {d.host.address}</>}
+                    {d.host.website && <> – <a href={d.host.website} target="_blank" rel="noopener noreferrer">{d.host.website}</a></>}.
+                </p>
+            ),
+        },
+        {
+            id: "propriete",
+            title: "Propriété intellectuelle",
+            body: (
+                <p>
+                    L'ensemble des contenus du site (textes, logos, graphismes, images, code) est la propriété de {d.brand}, sauf mention contraire, et est protégé par les règles applicables en matière de propriété intellectuelle. Les marques, logos et captures d'écran de réalisations de nos clients restent la propriété de leurs titulaires respectifs. Toute reproduction, représentation ou réutilisation, totale ou partielle, sans autorisation écrite préalable, est interdite.
+                </p>
+            ),
+        },
+        {
+            id: "donnees",
+            title: "Données personnelles",
+            body: (
+                <>
+                    <p>{d.brand} est responsable du traitement des données collectées sur ce site. Nous collectons uniquement les données que vous nous transmettez volontairement :</p>
+                    <ul>
+                        <li><strong>Formulaire de contact</strong> : nom, adresse e-mail, téléphone, objet et message, pour répondre à votre demande.</li>
+                        <li><strong>Formulaire de devis</strong> : nom, adresse e-mail, téléphone, type de projet, budget estimatif et description, pour établir une proposition.</li>
+                        <li><strong>Newsletter</strong> : adresse e-mail, pour vous envoyer nos actualités. Vous pouvez vous désinscrire à tout moment.</li>
+                        <li><strong>Commentaires du blog</strong> : nom et contenu du commentaire, affichés sur l'article concerné.</li>
+                    </ul>
+                    <p>
+                        Ces données ne sont ni vendues ni cédées à des tiers à des fins commerciales. Elles sont conservées le temps nécessaire au traitement de votre demande et au suivi de la relation commerciale. Vous disposez d'un droit d'accès, de rectification et de suppression de vos données, ainsi que d'un droit d'opposition : pour l'exercer, écrivez-nous à <a href={`mailto:${d.email}`}>{d.email}</a>.
+                    </p>
+                </>
+            ),
+        },
+        {
+            id: "cookies",
+            title: "Cookies et mesure d'audience",
+            body: (
+                <>
+                    <p>
+                        Le site utilise uniquement les éléments strictement nécessaires à son fonctionnement, ainsi que, <strong>après votre accord</strong>, Google Analytics pour mesurer l'audience du site. Aucun outil de mesure n'est chargé tant que vous n'avez pas accepté. Votre choix est mémorisé dans votre navigateur et vous pouvez le modifier à tout moment :
+                    </p>
+                    <p><CookieSettingsButton className="svc-btn svc-btn--ghost" /></p>
+                </>
+            ),
+        },
+        {
+            id: "responsabilite",
+            title: "Responsabilité",
+            body: (
+                <p>
+                    Nous nous efforçons de fournir des informations exactes et à jour, sans pouvoir garantir l'absence d'erreurs ou d'omissions. {d.brand} ne saurait être tenue responsable d'une indisponibilité temporaire du site ni du contenu des sites externes vers lesquels il renvoie.
+                </p>
+            ),
+        },
+        {
+            id: "droit",
+            title: "Droit applicable",
+            body: (
+                <p>
+                    Le présent site et ses mentions légales sont soumis au droit applicable au Cameroun. En cas de litige, une solution amiable sera recherchée avant toute action judiciaire.
+                </p>
+            ),
+        },
+        {
+            id: "contact-legal",
+            title: "Nous contacter",
+            body: (
+                <p>
+                    Pour toute question relative à ces mentions ou à vos données : <a href={`mailto:${d.email}`}>{d.email}</a> ou via notre <Link href="/contact">page contact</Link>.
+                </p>
+            ),
+        },
+    ].filter(Boolean);
+
     return (
         <FutxoLayout>
             <main className="svc">
@@ -36,74 +140,26 @@ export default function Page() {
                 </section>
 
                 <section className="svc-section" style={{ paddingTop: 0 }}>
-                    <div className="container svc-narrow svc-legal">
-                        <h2 className="svc-h2" id="editeur">1. Éditeur du site</h2>
-                        <p className="svc-text">Le site <strong>cscreativ.com</strong> est édité par {d.legalName || d.brand}.</p>
-                        <ul className="svc-text list-unstyled">
-                            <Row label="Nom commercial" value={d.brand} />
-                            <Row label="Dénomination sociale" value={d.legalName} />
-                            <Row label="Forme juridique" value={d.legalForm} />
-                            <Row label="Capital social" value={d.capital} />
-                            <Row label="Immatriculation (RCCM)" value={d.registration} />
-                            <Row label="Identifiant fiscal (NIU)" value={d.taxId} />
-                            <Row label="Siège / adresse" value={d.address} />
-                            <Row label="E-mail" value={<a href={`mailto:${d.email}`}>{d.email}</a>} />
-                            <Row label="Téléphone" value={<a href={`tel:${d.phone.replace(/\s/g, "")}`}>{d.phone}</a>} />
-                            <Row label="Directeur de la publication" value={d.publicationDirector} />
-                        </ul>
+                    <div className="container">
+                        <div className="svc-legal-layout">
+                            <nav className="svc-legal-toc" aria-label="Sommaire">
+                                <p className="svc-legal-toc__title">Sommaire</p>
+                                <ol>
+                                    {sections.map((s) => (
+                                        <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>
+                                    ))}
+                                </ol>
+                            </nav>
 
-                        {d.host.name && (
-                            <>
-                                <h2 className="svc-h2" id="hebergement">2. Hébergement</h2>
-                                <p className="svc-text">
-                                    Le site est hébergé par <strong>{d.host.name}</strong>
-                                    {d.host.address && <>, {d.host.address}</>}
-                                    {d.host.website && <> – <a href={d.host.website} target="_blank" rel="noopener noreferrer">{d.host.website}</a></>}.
-                                </p>
-                            </>
-                        )}
-
-                        <h2 className="svc-h2" id="propriete">{d.host.name ? "3" : "2"}. Propriété intellectuelle</h2>
-                        <p className="svc-text">
-                            L'ensemble des contenus du site (textes, logos, graphismes, images, code) est la propriété de {d.brand}, sauf mention contraire, et est protégé par les règles applicables en matière de propriété intellectuelle. Les marques, logos et captures d'écran de réalisations de nos clients restent la propriété de leurs titulaires respectifs. Toute reproduction, représentation ou réutilisation, totale ou partielle, sans autorisation écrite préalable, est interdite.
-                        </p>
-
-                        <h2 className="svc-h2" id="donnees">{d.host.name ? "4" : "3"}. Données personnelles</h2>
-                        <p className="svc-text">
-                            {d.brand} est responsable du traitement des données collectées sur ce site. Nous collectons uniquement les données que vous nous transmettez volontairement :
-                        </p>
-                        <ul className="svc-text">
-                            <li><strong>Formulaire de contact</strong> : nom, adresse e-mail, téléphone, objet et message, pour répondre à votre demande.</li>
-                            <li><strong>Formulaire de devis</strong> : nom, adresse e-mail, téléphone, type de projet, budget estimatif et description, pour établir une proposition.</li>
-                            <li><strong>Newsletter</strong> : adresse e-mail, pour vous envoyer nos actualités. Vous pouvez vous désinscrire à tout moment.</li>
-                            <li><strong>Commentaires du blog</strong> : nom et contenu du commentaire, affichés sur l'article concerné.</li>
-                        </ul>
-                        <p className="svc-text">
-                            Ces données ne sont ni vendues ni cédées à des tiers à des fins commerciales. Elles sont conservées le temps nécessaire au traitement de votre demande et au suivi de la relation commerciale. Vous disposez d'un droit d'accès, de rectification et de suppression de vos données, ainsi que d'un droit d'opposition : pour l'exercer, écrivez-nous à <a href={`mailto:${d.email}`}>{d.email}</a>.
-                        </p>
-
-                        <h2 className="svc-h2" id="cookies">{d.host.name ? "5" : "4"}. Cookies et mesure d'audience</h2>
-                        <p className="svc-text">
-                            Le site utilise uniquement les éléments strictement nécessaires à son fonctionnement, ainsi que, <strong>après votre accord</strong>, Google Analytics pour mesurer l'audience du site. Aucun outil de mesure n'est chargé tant que vous n'avez pas accepté. Votre choix est mémorisé dans votre navigateur et vous pouvez le modifier à tout moment :
-                        </p>
-                        <p className="svc-text">
-                            <CookieSettingsButton className="svc-btn svc-btn--ghost" />
-                        </p>
-
-                        <h2 className="svc-h2" id="responsabilite">{d.host.name ? "6" : "5"}. Responsabilité</h2>
-                        <p className="svc-text">
-                            Nous nous efforçons de fournir des informations exactes et à jour, sans pouvoir garantir l'absence d'erreurs ou d'omissions. {d.brand} ne saurait être tenue responsable d'une indisponibilité temporaire du site ni du contenu des sites externes vers lesquels il renvoie.
-                        </p>
-
-                        <h2 className="svc-h2" id="droit">{d.host.name ? "7" : "6"}. Droit applicable</h2>
-                        <p className="svc-text">
-                            Le présent site et ses mentions légales sont soumis au droit applicable au Cameroun. En cas de litige, une solution amiable sera recherchée avant toute action judiciaire.
-                        </p>
-
-                        <h2 className="svc-h2" id="contact-legal">Nous contacter</h2>
-                        <p className="svc-text">
-                            Pour toute question relative à ces mentions ou à vos données : <a href={`mailto:${d.email}`}>{d.email}</a> ou via notre <Link href="/contact">page contact</Link>.
-                        </p>
+                            <div className="svc-legal">
+                                {sections.map((s, i) => (
+                                    <section key={s.id} id={s.id} className="svc-legal__card" aria-labelledby={`${s.id}-t`}>
+                                        <h2 id={`${s.id}-t`} className="svc-h2"><span className="svc-legal__n">{i + 1}</span>{s.title}</h2>
+                                        {s.body}
+                                    </section>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </section>
             </main>

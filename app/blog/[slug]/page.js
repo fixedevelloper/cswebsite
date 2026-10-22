@@ -1,14 +1,13 @@
-import Breadcrumb from "@/components/Breadcrumb";
 import FutxoLayout from "@/Layout/FutxoLayout";
 import Link from "next/link";
 import CommentForm from "../../../components/CommentForm";
 import React from "react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import parse from "html-react-parser";
 import sanitize from "@/utility/sanitizeHtml";
 import { SITE_URL } from "@/utility/site";
 import { breadcrumbLd, graphLd, organizationLd } from "@/utility/jsonLd";
+import "@/components/services/service-page.css";
 
 // 🔹 SEO dynamique par post
 // Même URL et même cache pour les métadonnées et la page : une seule requête à l'API
@@ -28,6 +27,14 @@ async function fetchPost(slug) {
   }
 }
 
+const API = process.env.NEXT_PUBLIC_API_URL || "";
+
+// Les images par défaut de l'API sont des chemins relatifs à l'API, pas au site
+const absoluteUrl = (url) => (!url ? null : url.startsWith("/") ? `${API}${url}` : url);
+const toDate = (value) => (value ? new Date(value.replace(" ", "T")) : null);
+const formatDate = (value) =>
+    toDate(value)?.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" }) ?? "";
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const data = await fetchPost(slug);
@@ -36,90 +43,93 @@ export async function generateMetadata({ params }) {
     return {
       title: "Article introuvable",
       description: "Cet article n’existe pas ou a été supprimé.",
+      robots: { index: false, follow: true },
     };
   }
 
   const { post } = data;
-
-  const siteUrl = SITE_URL;
-  const image =
-      post.image_url;
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  const title = post.meta_title || post.title;
+  const description = post.meta_description || post.excerpt || post.title;
+  const image = absoluteUrl(post.image_url);
 
   return {
-    title: post.title,
-    description: post.excerpt || post.meta_description || post.title,
-
-    alternates: {
-      canonical: `${siteUrl}/blog/${post.slug}`,
-    },
-
+    title,
+    description,
+    keywords: post.meta_keywords || post.tags?.map((t) => t.name).join(", ") || undefined,
+    alternates: { canonical: url },
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      url: `${siteUrl}/blog/${post.slug}`,
+      title,
+      description,
+      url,
       siteName: "Creativ Solutions",
-      images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
+      images: image ? [{ url: image, width: 1200, height: 630, alt: post.title }] : [],
       locale: "fr_FR",
       type: "article",
-      publishedTime: post.created_at,
-      authors: [post.author?.name],
+      publishedTime: toDate(post.created_at)?.toISOString(),
+      modifiedTime: toDate(post.updated_at)?.toISOString(),
+      authors: post.author?.name ? [post.author.name] : undefined,
+      section: post.categories?.[0]?.name,
+      tags: post.tags?.map((t) => t.name),
     },
-
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: [image],
-    },
+    twitter: { card: "summary_large_image", title, description, images: image ? [image] : [] },
   };
 }
 
-
-
-
-/* 🔹 Page Server Component */
-
+/* Page Server Component */
 const BlogDetailPage = async ({ params }) => {
-  const { slug } = await params; // ✅ OBLIGATOIRE
-
+  const { slug } = await params;
   const data = await fetchPost(slug);
 
-  if (data?.status === 404) {
-    notFound();
-  }
+  if (data?.status === 404) notFound();
 
   if (!data?.post) {
     return (
         <FutxoLayout>
-          <Breadcrumb title="Article momentanément indisponible" />
+          <main className="svc">
+            <section className="svc-hero">
+              <div className="container svc-narrow text-center">
+                <h1 className="svc-hero__title">Article momentanément indisponible</h1>
+                <p className="svc-hero__lead">Le contenu ne peut pas être chargé pour le moment. Merci de réessayer dans quelques instants.</p>
+                <Link href="/blog" className="svc-btn svc-btn--primary">Retour au blog</Link>
+              </div>
+            </section>
+          </main>
         </FutxoLayout>
     );
   }
 
-  const { post, latest_posts, categories } = data;
+  const { post, latest_posts } = data;
   const postUrl = `${SITE_URL}/blog/${post.slug}`;
   const shareUrl = encodeURIComponent(postUrl);
   const shareTitle = encodeURIComponent(post.title);
+  const cover = absoluteUrl(post.image_url);
+  const html = sanitize(post.content);
+  const words = html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.round(words / 200));
+  const comments = post.comments ?? [];
+  const related = (latest_posts ?? []).filter((p) => p.slug !== post.slug).slice(0, 3);
+  const authorName = post.author?.name && post.author.name !== "Inconnu" ? post.author.name : "Creativ Solutions";
+
   const ld = graphLd(
       organizationLd,
       {
         "@type": "BlogPosting",
         "@id": `${postUrl}#post`,
         headline: post.title,
-        description: post.excerpt || post.meta_description,
-        image: post.image_url,
+        description: post.meta_description || post.excerpt,
+        image: cover ? [cover] : undefined,
         url: postUrl,
         mainEntityOfPage: postUrl,
-        datePublished: post.created_at ? new Date(post.created_at.replace(" ", "T")).toISOString() : undefined,
-        author: { "@type": "Person", name: post.author?.name || "Creativ Solutions" },
+        datePublished: toDate(post.created_at)?.toISOString(),
+        dateModified: toDate(post.updated_at || post.created_at)?.toISOString(),
+        author: { "@type": "Person", name: authorName },
         publisher: { "@id": organizationLd["@id"] },
+        articleSection: post.categories?.[0]?.name,
+        keywords: post.tags?.map((t) => t.name).join(", ") || undefined,
+        wordCount: words,
+        inLanguage: "fr-FR",
+        commentCount: comments.length,
       },
       breadcrumbLd([
         { name: "Accueil", path: "/" },
@@ -127,202 +137,122 @@ const BlogDetailPage = async ({ params }) => {
         { name: post.title, path: `/blog/${post.slug}` },
       ])
   );
+
   return (
       <FutxoLayout>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-        <Breadcrumb title={post?.title} />
+        <main className="svc">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
-        <section className="blog-details">
-          <div className="container">
-            <div className="row">
-
-              {/* CONTENU */}
-              <div className="col-xl-8 col-lg-7">
-                <div className="blog-details__left">
-
-                  <div className="blog-details__img-1">
-                    <Image
-                        src={post.image_url}
-                        alt={post?.title}
-                        width={770}
-                        height={424}
-                        priority
-                        unoptimized={true}
-                    />
-                  </div>
-
-                  {/* META */}
-                  <ul className="blog-details__meta list-unstyled">
-                    <li>
-                      <span className="fas fa-tags" />{" "}
-                      {post.categories?.map(c => c.name).join(", ")}
-                    </li>
-                    <li>
-                      <span className="fas fa-user" /> {post.author?.name}
-                    </li>
-                    <li>
-                      <span className="fas fa-comments" />{" "}
-                      {post.comments_count || 0} commentaire(s)
-                    </li>
-                  </ul>
-
-                  <h1 className="blog-details__title-1">{post.title}</h1>
-
-                  {/* CONTENU */}
-                  {parse(sanitize(post.content))}
-
-                  {/* TAGS & PARTAGE */}
-                  <div className="blog-details__bottom">
-                    <p className="blog-details__tags">
-                      {post?.tags?.map(tag => (
-                          <span key={tag.id} className="blog-tag">{tag.name}</span>
+          <article>
+            <header className="svc-hero svc-article__head">
+              <div className="container svc-narrow">
+                <nav aria-label="Fil d'Ariane" className="svc-crumbs">
+                  <Link href="/">Accueil</Link> <span>/</span> <Link href="/blog">Blog</Link> <span>/</span>{" "}
+                  <span aria-current="page">{post.title}</span>
+                </nav>
+                {post.categories?.length > 0 && (
+                    <p className="svc-article__cats">
+                      {post.categories.map((c) => (
+                          <Link key={c.id} href={`/blog?category=${c.slug}`} className="svc-project__tag">{c.name}</Link>
                       ))}
                     </p>
+                )}
+                <h1 className="svc-hero__title">{post.title}</h1>
+                {post.excerpt && <p className="svc-hero__lead">{post.excerpt}</p>}
+                <p className="svc-article__meta">
+                  <span>Par <strong>{authorName}</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <time dateTime={toDate(post.created_at)?.toISOString()}>{formatDate(post.created_at)}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{readingMinutes} min de lecture</span>
+                </p>
+              </div>
+            </header>
 
-                    <div className="blog-details__social-list">
-                      <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" title="Partager sur Facebook">
-                        <i className="fab fa-facebook-f" />
-                      </a>
-                      <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" title="Partager sur X (Twitter)">
-                        <i className="fab fa-twitter" />
-                      </a>
-                      <a href={`https://wa.me/?text=${shareTitle}%20${shareUrl}`} target="_blank" rel="noopener noreferrer" title="Partager sur WhatsApp">
-                        <i className="fab fa-whatsapp" />
-                      </a>
-                      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener noreferrer" title="Partager sur LinkedIn">
-                        <i className="fab fa-linkedin-in" />
-                      </a>
-                    </div>
-                  </div>
+            {cover && (
+                <div className="container svc-narrow">
+                  <img src={cover} alt={post.title} width={1200} height={630} className="svc-article__cover" fetchPriority="high" />
+                </div>
+            )}
 
-                  {/* AUTEUR */}
-                  <div className="author">
-                    <div className="author__img">
-                      <Image
-                          src={post.user?.avatar || "/assets/images/blog/author-img.png"}
-                          alt={post.author?.name}
-                          width={40}
-                          height={40}
-                      />
-                    </div>
+            <div className="container svc-narrow">
+              <div className="svc-article__body">{parse(html)}</div>
 
-                    <div className="author__content">
-                      <h3 className="author__name">{post.author?.name}</h3>
-                      <p className="author__text">
-                        {post.user?.bio || "Auteur de contenus chez Creativ Solutions."}
-                      </p>
+              {post.tags?.length > 0 && (
+                  <ul className="svc-article__tags list-unstyled" aria-label="Tags">
+                    {post.tags.map((t) => (
+                        <li key={t.id}>#{t.name}</li>
+                    ))}
+                  </ul>
+              )}
 
-                      <div className="author__social">
-                        {post.user?.facebook && (
-                            <a href={post.user.facebook} target="_blank">
-                              <i className="fab fa-facebook-f" />
-                            </a>
-                        )}
-                        {post.user?.twitter && (
-                            <a href={post.user.twitter} target="_blank">
-                              <i className="fab fa-twitter" />
-                            </a>
-                        )}
-                        {post.user?.instagram && (
-                            <a href={post.user.instagram} target="_blank">
-                              <i className="fab fa-instagram" />
-                            </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+              <div className="svc-share">
+                <strong>Partager</strong>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer">X</a>
+                <a href={`https://wa.me/?text=${shareTitle}%20${shareUrl}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              </div>
 
-                  {/* COMMENTAIRES */}
-                  <div className="comment-one">
-                    <h3 className="comment-one__title">
-                      Commentaires ({post.comments?.length || 0})
-                    </h3>
+              <aside className="svc-author" aria-label="Auteur">
+                <strong>{authorName}</strong>
+                <p>L'équipe Creativ Solutions partage ses conseils sur la création de sites web, les applications et le marketing digital au Cameroun et en Afrique.</p>
+              </aside>
+            </div>
+          </article>
 
-                    {post.comments?.map(comment => (
-                        <div className="comment-one__single" key={comment.id}>
-                          <div className="comment-one__image">
-                            <Image
-                                src="/assets/images/blog/comment-avatar.png"
-                                alt={comment.name}
-                                width={100}
-                                height={100}
-                            />
-                          </div>
+          <section className="svc-section svc-section--alt" id="commentaires">
+            <div className="container svc-narrow">
+              <h2 className="svc-h2">Commentaires ({comments.length})</h2>
+              {comments.length === 0 && <p className="svc-muted">Aucun commentaire pour le moment. Soyez le premier à réagir.</p>}
+              <ul className="svc-comments list-unstyled">
+                {comments.map((c) => (
+                    <li key={c.id}>
+                      <strong>{c.name}</strong>
+                      <time dateTime={toDate(c.created_at)?.toISOString()}>{formatDate(c.created_at)}</time>
+                      <p>{c.comment}</p>
+                    </li>
+                ))}
+              </ul>
+              <CommentForm postId={post.id} />
+            </div>
+          </section>
 
-                          <div className="comment-one__content">
-                            <h3>{comment.name}</h3>
-                            <p>{comment.comment}</p>
-                            <span>{comment.created_at}</span>
-                          </div>
+          {related.length > 0 && (
+              <section className="svc-section">
+                <div className="container">
+                  <h2 className="svc-h2 text-center">À lire aussi</h2>
+                  <div className="row g-4 mt-2 justify-content-center">
+                    {related.map((p) => (
+                        <div className="col-md-6 col-lg-4" key={p.id}>
+                          <article className="svc-hub-card">
+                            <Link href={`/blog/${p.slug}`} className="svc-hub-card__img" aria-label={p.title}>
+                              <img src={absoluteUrl(p.thumb_url) || "/assets/images/blog/default.jpg"} alt={p.title} width={640} height={400} loading="lazy" decoding="async" />
+                            </Link>
+                            <div className="svc-hub-card__body">
+                              <time className="svc-project__tag" dateTime={toDate(p.created_at)?.toISOString()}>{formatDate(p.created_at)}</time>
+                              <h3 className="svc-h3"><Link href={`/blog/${p.slug}`}>{p.title}</Link></h3>
+                              <p>{p.excerpt}</p>
+                              <Link href={`/blog/${p.slug}`} className="svc-hub-card__more">Lire l'article <span aria-hidden="true">→</span></Link>
+                            </div>
+                          </article>
                         </div>
                     ))}
                   </div>
-
-                  {/* FORMULAIRE */}
-                  <div className="comment-form">
-                    <CommentForm postId={post.id} />
-                  </div>
-
                 </div>
-              </div>
+              </section>
+          )}
 
-              {/* SIDEBAR */}
-              <div className="col-xl-4 col-lg-5">
-                <div className="sidebar">
-
-                  {/* CATÉGORIES */}
-                  <div className="sidebar__single sidebar__category">
-                    <h3 className="sidebar__title">Catégories</h3>
-                    <ul className="sidebar__category-list list-unstyled">
-                      {categories.map(cat => (
-                          <li key={cat.id}>
-                            <Link href={`/blog?category=${cat.slug}`}>
-                              {cat.name}
-                              <span className="icon-right-arrow-1" />
-                            </Link>
-                          </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* ARTICLES RÉCENTS */}
-                  <div className="sidebar__single sidebar__post">
-                    <h3 className="sidebar__title">Articles récents</h3>
-                    <ul className="sidebar__post-list list-unstyled">
-                      {latest_posts.map(p => (
-                          <li key={p.id}>
-                            <div className="sidebar__post-image">
-                              <img
-                                  src={p.thumb_url || "/assets/images/blog/default.jpg"}
-                                  alt={p.title}
-                              />
-                            </div>
-                            <div className="sidebar__post-content">
-                              <p>
-                                <Link href={`/blog/${p.slug}`}>
-                                  {p.title}
-                                </Link>
-                                <span className="sidebar__post-content-meta">
-                          {p.created_at}
-                        </span>
-                              </p>
-                            </div>
-                          </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                </div>
-              </div>
-
+          <section className="svc-cta">
+            <div className="container text-center">
+              <h2 className="svc-h2 svc-h2--light">Un projet digital en tête ?</h2>
+              <p>Parlez-nous de votre activité : devis gratuit et réponse sous 24 h.</p>
+              <Link href="/demandez-devis" className="svc-btn svc-btn--accent">Demander un devis gratuit</Link>
             </div>
-          </div>
-        </section>
+          </section>
+        </main>
       </FutxoLayout>
-
   );
 };
-
-
 
 export default BlogDetailPage;
