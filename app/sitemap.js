@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/utility/site";
+import { POS_KEP_PATH, posKepTrades } from "@/utility/posKepData";
 
 export const revalidate = 3600; // Regénération toutes les 1h
 
@@ -53,6 +54,8 @@ export default async function sitemap() {
         { path: "/services/conception-graphique-ui-ux-design", changeFrequency: "monthly", priority: 0.8 },
         { path: "/services/marketing-digital-seo", changeFrequency: "monthly", priority: 0.8 },
         { path: "/nos-solutions", changeFrequency: "monthly", priority: 0.7 },
+        { path: POS_KEP_PATH, changeFrequency: "monthly", priority: 0.8 },
+        ...posKepTrades.map((t) => ({ path: t.path, changeFrequency: "monthly", priority: 0.7 })),
         { path: "/nos-realisations", changeFrequency: "monthly", priority: 0.7 },
         { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
         { path: "/demandez-devis", changeFrequency: "yearly", priority: 0.7 },

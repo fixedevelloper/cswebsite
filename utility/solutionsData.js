@@ -1,5 +1,17 @@
 // Solutions logicielles propres à Creativ Solutions (produits), affichées sur /nos-solutions
+// page : page dédiée sur le site ; video : lien www.youtube.com, ouvert dans la popup vidéo
 export const solutionsData = [
+    {
+        slug: "pos-kep",
+        name: "POS KEP",
+        category: "Commerce & point de vente",
+        title: "Logiciel de caisse et de stock, même sans Internet",
+        description: "Caisse, stock, clients et rapports dans un seul logiciel. Vos données restent chez vous.",
+        audience: "Boutiques, restaurants, pharmacies, salons",
+        image: "pos-kep.jpg",
+        page: "/nos-solutions/pos-kep",
+        video: "https://www.youtube.com/watch?v=QW_UgEkg-Ig",
+    },
     {
         slug: "hestia-pms",
         name: "Hestia PMS",

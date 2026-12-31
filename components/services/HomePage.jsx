@@ -16,7 +16,7 @@ const reasons = [
 ];
 
 const faqs = [
-    { q: "Quels services propose Creativ Solutions ?", a: "Création de sites web, boutiques e-commerce, applications web et mobiles, conception graphique et UI/UX design, marketing digital et SEO, ainsi que des solutions logicielles prêtes à l'emploi (gestion hôtelière, restaurant, école, paiement)." },
+    { q: "Quels services propose Creativ Solutions ?", a: "Création de sites web, boutiques e-commerce, applications web et mobiles, conception graphique et UI/UX design, marketing digital et SEO, ainsi que des solutions logicielles prêtes à l'emploi (caisse et stock, gestion hôtelière, restaurant, école, paiement)." },
     { q: "Où êtes-vous situés et qui accompagnez-vous ?", a: "Notre agence est basée à Douala, au Cameroun. Nous accompagnons startups, PME et grandes entreprises au Cameroun et en Afrique, à distance comme sur place." },
     { q: "Comment obtenir un devis ?", a: "Remplissez le formulaire de devis ou contactez-nous par WhatsApp, téléphone ou e-mail. Le devis est gratuit, sans engagement, et nous répondons sous 24 h." },
     { q: "Combien de temps faut-il pour réaliser un projet ?", a: "Cela dépend du périmètre : un site vitrine se réalise plus vite qu'une application sur mesure. Le calendrier est fixé après l'étape de cadrage, avec des points réguliers pendant le projet." },
@@ -92,14 +92,14 @@ export default function HomePage({ posts = [] }) {
                 <div className="container">
                     <h2 className="svc-h2 text-center">Nos solutions logicielles prêtes à l'emploi</h2>
                     <p className="svc-text text-center svc-narrow" style={{ margin: "0 auto 8px" }}>
-                        Gestion hôtelière, restaurant, école, location ou paiement : des applications que nous adaptons à votre activité.
+                        Caisse et stock, gestion hôtelière, restaurant, école, location ou paiement : des applications que nous adaptons à votre activité.
                     </p>
                     <div className="row g-4 mt-2">
                         {solutionsData.slice(0, 3).map((s) => (
                             <div className="col-md-4" key={s.slug}>
                                 <article className="svc-card svc-card--line">
                                     <span className="svc-project__tag">{s.category}</span>
-                                    <h3 className="svc-h3">{s.name}</h3>
+                                    <h3 className="svc-h3">{s.page ? <Link href={s.page}>{s.name}</Link> : s.name}</h3>
                                     <p>{s.title}</p>
                                 </article>
                             </div>

@@ -23,6 +23,30 @@ export const serviceLd = (s) => ({
     areaServed: ["Cameroun", "Afrique"],
 });
 
+export const softwareLd = (s) => ({
+    "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}${s.path}#software`,
+    name: s.name,
+    applicationCategory: "BusinessApplication",
+    description: s.description,
+    image: `${SITE_URL}${s.image}`,
+    url: `${SITE_URL}${s.path}`,
+    creator: { "@id": organizationLd["@id"] },
+});
+
+export const videoLd = (v) => ({
+    "@type": "VideoObject",
+    "@id": `${SITE_URL}${v.path}#video`,
+    name: v.title,
+    description: v.description,
+    thumbnailUrl: `${SITE_URL}${v.thumbnail}`,
+    uploadDate: v.uploadDate,
+    duration: v.duration,
+    embedUrl: `https://www.youtube.com/embed/${v.id}`,
+    inLanguage: "fr",
+    publisher: { "@id": organizationLd["@id"] },
+});
+
 export const faqLd = (faqs) => ({
     "@type": "FAQPage",
     mainEntity: faqs.map((f) => ({

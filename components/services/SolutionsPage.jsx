@@ -31,7 +31,7 @@ export default function SolutionsPage() {
                         applicationCategory: "BusinessApplication",
                         description: s.title + ". " + s.description,
                         image: `${SITE_URL}/assets/images/solutions/${s.image}`,
-                        ...(s.url ? { url: s.url } : {}),
+                        ...(s.page || s.url ? { url: s.page ? `${SITE_URL}${s.page}` : s.url } : {}),
                         creator: { "@id": organizationLd["@id"] },
                     },
                 })),
@@ -54,7 +54,7 @@ export default function SolutionsPage() {
                     </nav>
                     <h1 className="svc-hero__title">Solutions logicielles prêtes à l'emploi pour les entreprises africaines</h1>
                     <p className="svc-hero__lead">
-                        Gestion d'hôtel, de restaurant, d'école ou de location, paiement et transfert d'argent : des applications conçues par Creativ Solutions, que nous adaptons à votre activité.
+                        Caisse et stock, gestion d'hôtel, de restaurant, d'école ou de location, paiement et transfert d'argent : des applications conçues par Creativ Solutions, que nous adaptons à votre activité.
                     </p>
                     <div className="svc-hero__cta" style={{ justifyContent: "center" }}>
                         <Link href="/demandez-devis" className="svc-btn svc-btn--accent">Demander une démo</Link>
@@ -75,11 +75,16 @@ export default function SolutionsPage() {
                                     </div>
                                     <div className="svc-hub-card__body">
                                         <span className="svc-project__tag">{s.category}</span>
-                                        <h3 className="svc-h3">{s.name}</h3>
+                                        <h3 className="svc-h3">{s.page ? <Link href={s.page}>{s.name}</Link> : s.name}</h3>
                                         <p><strong>{s.title}</strong></p>
                                         <p>{s.description}</p>
                                         <p style={{ fontSize: 14 }}><strong>Pour :</strong> {s.audience}</p>
-                                        {s.url ? (
+                                        {s.page ? (
+                                            <div className="svc-hub-card__links">
+                                                <Link href={s.page} className="svc-hub-card__more">Découvrir {s.name} <span aria-hidden="true">→</span></Link>
+                                                {s.video && <a href={s.video} target="_blank" rel="noopener noreferrer" className="svc-hub-card__more" aria-label={`Voir la vidéo de ${s.name}`}><span aria-hidden="true">▶</span> Voir la vidéo</a>}
+                                            </div>
+                                        ) : s.url ? (
                                             <a href={s.url} target="_blank" rel="noopener noreferrer" className="svc-hub-card__more">Visiter le site <span aria-hidden="true">→</span></a>
                                         ) : (
                                             <Link href={`/demandez-devis`} className="svc-hub-card__more">Demander une démo <span aria-hidden="true">→</span></Link>
